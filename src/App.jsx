@@ -1,6 +1,21 @@
 
+import { useState } from 'react'
 import './App.css'
 
+import {
+  FaWhatsapp,
+  FaFacebookF,
+  FaInstagram,
+  FaEnvelope,
+  FaTimes,
+  FaChevronLeft,
+  FaChevronRight,
+  FaArrowRight,
+} from 'react-icons/fa'
+
+import { SiTiktok } from 'react-icons/si'
+
+// INTERNATIONAL ACHIEVEMENTS
 const achievements = [
   {
     number: '01',
@@ -9,6 +24,7 @@ const achievements = [
     location: 'Dubai, UAE',
     result: 'SILVER MEDAL',
     detail: 'U23 Men’s Singles · Class 6–7',
+    image: '/images/dubai.jpg',
   },
   {
     number: '02',
@@ -17,6 +33,7 @@ const achievements = [
     location: 'Aichi-Nagoya, Japan',
     result: 'TEAM NEPAL',
     detail: 'Represented Nepal · Para Table Tennis',
+    image: '/images/japan.jpg',
   },
   {
     number: '03',
@@ -25,103 +42,239 @@ const achievements = [
     location: 'Guwahati, India',
     result: 'GOLD MEDAL',
     detail: 'Para Table Tennis Singles · Class 6–8',
+    image: '/images/guwahati.jpg',
   },
 ]
 
+// 73 GALLERY PHOTOS
+// Exact filenames: photo- (1).jpeg to photo- (73).jpeg
+const galleryPhotos = Array.from({ length: 73 }, (_, index) => ({
+  id: index + 1,
+  src: `/images/gallery/photo- (${index + 1}).jpeg`,
+}))
+
 function App() {
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
+
+  // PREVIOUS PHOTO
+  const showPrevious = () => {
+    setSelectedPhoto((current) =>
+      current === 1 ? galleryPhotos.length : current - 1
+    )
+  }
+
+  // NEXT PHOTO
+  const showNext = () => {
+    setSelectedPhoto((current) =>
+      current === galleryPhotos.length ? 1 : current + 1
+    )
+  }
+
   return (
     <div className="website">
 
       {/* NAVIGATION */}
       <nav className="navbar">
-        <a href="#home" className="logo">SN<span>.</span></a>
+        <a href="#home" className="logo">
+          SN<span>.</span>
+        </a>
 
         <div className="nav-links">
+          <a href="#home">HOME</a>
           <a href="#about">ABOUT</a>
           <a href="#achievements">ACHIEVEMENTS</a>
-          <a href="#journey">JOURNEY</a>
           <a href="#gallery">GALLERY</a>
         </div>
 
-        <a href="#contact" className="nav-contact">CONTACT ↗</a>
+        <a href="#contact" className="nav-contact">
+          LET'S CONNECT <FaArrowRight />
+        </a>
       </nav>
 
-      {/* HERO */}
+      {/* HERO SECTION */}
       <section className="hero" id="home">
-        <div className="hero-image">
-          <img
-            src="/images/swikrit-hero.jpg"
-            alt="Swikrit Neupane"
-          />
-          <span className="image-caption">
-            ATHLETE · NEPAL
-          </span>
-        </div>
-
         <div className="hero-content">
-          <p className="tag">INTERNATIONAL PARA TABLE TENNIS ATHLETE</p>
+          <span className="eyebrow">
+            NEPALI PARA TABLE TENNIS ATHLETE
+          </span>
 
           <h1>
-            SWIKRIT
+            NEUPANE
             <br />
-            <span>NEUPANE.</span>
+            <span>SWIKRIT</span>
           </h1>
 
-          <p className="intro">
-            Representing Nepal. Competing beyond limits.
-            Building a legacy through sports.
+          <p className="hero-description">
+            Representing Nepal on the international stage.
+            A journey shaped by dedication, discipline and
+            the passion to compete.
           </p>
 
-          <a href="#about" className="hero-btn">
-            EXPLORE MY JOURNEY ↗
-          </a>
+          <div className="hero-actions">
+            <a href="#achievements" className="primary-btn">
+              EXPLORE MY JOURNEY <FaArrowRight />
+            </a>
 
-          <div className="hero-bottom">
+            <a href="#about" className="text-btn">
+              ABOUT ME
+            </a>
+          </div>
+
+          <div className="hero-meta">
             <span>BASED IN NEPAL</span>
-            <span>EST. THROUGH DEDICATION</span>
+            <span>PARA TABLE TENNIS</span>
           </div>
         </div>
 
-        <div className="hero-number">01</div>
+        <div className="hero-visual">
+          <div className="hero-photo">
+            <img
+              src="/images/swikrit-hero.jpg"
+              alt="Swikrit Neupane"
+            />
+          </div>
+
+          <div className="hero-photo-label">
+            <span>ATHLETE</span>
+            <strong>SWIKRIT NEUPANE</strong>
+          </div>
+
+          <div className="hero-decoration">SN.</div>
+        </div>
       </section>
 
-      {/* ABOUT */}
+      {/* QUICK HIGHLIGHTS */}
+      <section className="highlights">
+        <div className="highlight-item">
+          <strong>SILVER</strong>
+          <span>ASIAN YOUTH PARA GAMES 2025</span>
+        </div>
+
+        <div className="highlight-item">
+          <strong>2026</strong>
+          <span>ASIAN PARA GAMES</span>
+        </div>
+
+        <div className="highlight-item">
+          <strong>GOLD</strong>
+          <span>GUWAHATI 2026</span>
+        </div>
+
+        <div className="highlight-item">
+          <strong>#66</strong>
+          <span>WORLD RANKING*</span>
+        </div>
+      </section>
+
+      {/* ABOUT SECTION */}
       <section className="about section" id="about">
-        <p className="tag">02 / THE ATHLETE</p>
-        <h2>More Than<br />An Athlete.</h2>
+        <div className="section-heading">
+          <span className="eyebrow">01 / ABOUT THE ATHLETE</span>
+          <h2>
+            A Journey Beyond
+            <br />
+            <span>Limits.</span>
+          </h2>
+        </div>
 
-        <p className="about-text">
-          I am Swikrit Neupane, a Nepali para table tennis
-          athlete representing Nepal on the international stage.
-          My journey is built on dedication, discipline and
-          the passion to compete at the highest level.
-        </p>
+        <div className="about-content">
+          <p>
+            I am Swikrit Neupane, a Nepali para table tennis athlete and a proud member of the National Para Table Tennis Association of Nepal and the National Paralympic Committee of Nepal (NPC Nepal), representing my country on the international stage. My journey is built on dedication, discipline and the passion to compete at the highest level.
+          </p>
 
-        <p className="about-note">
-          MY JOURNEY. MY COUNTRY. MY PURPOSE.
-        </p>
+          <p>
+            Through every competition, I aim to represent my
+            country with pride and inspire others through sport.
+          </p>
+
+          <a href="#contact" className="text-btn">
+            GET IN TOUCH <FaArrowRight />
+          </a>
+        </div>
       </section>
 
-      {/* ACHIEVEMENTS */}
-      <section className="achievements section" id="achievements">
-        <p className="tag">03 / INTERNATIONAL CAREER</p>
-        <h2>Beyond Borders<span>.</span></h2>
+      {/* WORLD RANKING */}
+      <section className="ranking-section">
+        <div className="ranking-image">
+          <img
+            src="/images/world-ranking.jpg"
+            alt="Swikrit Neupane World Ranking"
+          />
+        </div>
 
-        <div className="achievement-list">
+        <div className="ranking-content">
+          <span className="eyebrow">WORLD RANKING</span>
+          <h2>#66<span>.</span></h2>
+          <p>SWIKRIT NEUPANE</p>
+          <span className="ranking-caption">
+            PARA TABLE TENNIS · CLASS-7
+          </span>
+        </div>
+      </section>
+
+      {/* WORLD RANKING U-23 */}
+      <section className="ranking-section">
+        <div className="ranking-image">
+          <img
+            src="/images/world-ranking2.jpg"
+            alt="Swikrit Neupane Under 23 World Ranking"
+          />
+        </div>
+
+        <div className="ranking-content">
+          <span className="eyebrow">WORLD RANKING U-23</span>
+          <h2>#22<span>.</span></h2>
+          <p>SWIKRIT NEUPANE</p>
+          <span className="ranking-caption">
+            PARA TABLE TENNIS · CLASS-7
+          </span>
+        </div>
+      </section>
+
+      {/* INTERNATIONAL ACHIEVEMENTS */}
+      <section
+        className="achievements section"
+        id="achievements"
+      >
+        <div className="section-heading">
+          <span className="eyebrow">
+            02 / INTERNATIONAL CAREER
+          </span>
+
+          <h2>
+            Beyond <span>Borders.</span>
+          </h2>
+
+          <p>
+            Representing Nepal and making memories on the
+            international sporting stage.
+          </p>
+        </div>
+
+        <div className="achievement-grid">
           {achievements.map((item) => (
-            <article className="achievement-card" key={item.number}>
-              <span className="achievement-number">
-                {item.number}
-              </span>
-
-              <div className="achievement-info">
-                <p>{item.year} · {item.location}</p>
-                <h3>{item.event}</h3>
-                <span>{item.detail}</span>
+            <article
+              className="achievement-card"
+              key={item.number}
+            >
+              <div className="achievement-image">
+                <img src={item.image} alt={item.event} />
+                <span>{item.year}</span>
               </div>
 
-              <div className="achievement-result">
-                {item.result}
+              <div className="achievement-body">
+                <span className="achievement-location">
+                  {item.location}
+                </span>
+
+                <h3>{item.event}</h3>
+
+                <p>{item.detail}</p>
+
+                <div className="achievement-footer">
+                  <strong>{item.result}</strong>
+                  <span>{item.number}</span>
+                </div>
               </div>
             </article>
           ))}
@@ -130,68 +283,178 @@ function App() {
 
       {/* NATIONAL RECORD */}
       <section className="national section" id="journey">
-        <p className="tag">04 / NATIONAL RECORD</p>
-        <h2>Built at Home.</h2>
+        <div className="section-heading">
+          <span className="eyebrow">03 / NATIONAL RECORD</span>
 
-        <div className="national-stats">
-          <div>
+          <h2>
+            National <span>Glory.</span>
+          </h2>
+
+          <p>
+            Achievements earned while representing my country
+            at national competitions.
+          </p>
+        </div>
+
+        <div className="national-grid">
+          <div className="national-card">
             <strong>03</strong>
-            <span>NATIONAL GAMES SILVER</span>
+            <span>NATIONAL GAMES SILVER MEDALS</span>
           </div>
-          <div>
+
+          <div className="national-card">
             <strong>01</strong>
-            <span>NATIONAL GAMES BRONZE</span>
+            <span>NATIONAL GAMES BRONZE MEDAL</span>
           </div>
-          <div>
-            <strong>02</strong>
+
+          <div className="national-card">
+            <strong>02ND</strong>
             <span>NATIONAL PARA TABLE TENNIS</span>
           </div>
         </div>
-
-        <p className="national-note">
-          National achievements and tournament history
-          will be updated with verified event details.
-        </p>
       </section>
 
-      {/* GALLERY */}
+      {/* PHOTO GALLERY */}
       <section className="gallery section" id="gallery">
-        <p className="tag">05 / MOMENTS THAT MATTER</p>
-        <h2>The Journey in Frames.</h2>
+        <div className="section-heading">
+          <span className="eyebrow">04 / PHOTO GALLERY</span>
+
+          <h2>
+            Moments in <span>Frames.</span>
+          </h2>
+
+          <p>
+            A collection of moments from my sporting journey.
+          </p>
+        </div>
 
         <div className="gallery-grid">
-          <div className="gallery-item">
-            <img src="/images/dubai.jpg" alt="Dubai tournament" />
-            <span>DUBAI · 2025</span>
-          </div>
-
-          <div className="gallery-item">
-            <img src="/images/japan.jpg" alt="Japan tournament" />
-            <span>JAPAN · 2026</span>
-          </div>
-
-          <div className="gallery-item">
-            <img src="/images/guwahati.jpg" alt="Guwahati tournament" />
-            <span>GUWAHATI · 2026</span>
-          </div>
+          {galleryPhotos.map((photo) => (
+            <button
+              className="gallery-item"
+              key={photo.id}
+              onClick={() => setSelectedPhoto(photo.id)}
+              aria-label={`Open photo ${photo.id}`}
+            >
+              <img
+                src={photo.src}
+                alt={`Swikrit Neupane ${photo.id}`}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.parentElement.style.display = 'none'
+                }}
+              />
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* CONTACT */}
-      <footer id="contact">
-        <p className="tag">06 / LET'S CONNECT</p>
-        <h2>Every Journey<br />Has a Story.</h2>
-        <a
-        href="https://wa.me/9779827025585?text=Hello%20Swikrit,%20I%20visited%20your%20portfolio."
-        target="_blank"
-        rel="noopener noreferrer"
+      {/* PHOTO LIGHTBOX */}
+      {selectedPhoto !== null && (
+        <div
+          className="lightbox"
+          onClick={() => setSelectedPhoto(null)}
         >
-          CONTACT ON WHATSAPP ↗
-        </a>
+          <button
+            className="lightbox-close"
+            onClick={() => setSelectedPhoto(null)}
+            aria-label="Close photo"
+          >
+            <FaTimes />
+          </button>
 
+          <button
+            className="lightbox-arrow previous"
+            onClick={(e) => {
+              e.stopPropagation()
+              showPrevious()
+            }}
+            aria-label="Previous photo"
+          >
+            <FaChevronLeft />
+          </button>
+
+          <img
+            src={`/images/gallery/photo- (${selectedPhoto}).jpeg`}
+            alt={`Swikrit Neupane ${selectedPhoto}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          <button
+            className="lightbox-arrow next"
+            onClick={(e) => {
+              e.stopPropagation()
+              showNext()
+            }}
+            aria-label="Next photo"
+          >
+            <FaChevronRight />
+          </button>
+        </div>
+      )}
+
+      {/* CONTACT SECTION */}
+      <footer className="footer" id="contact">
+        <div className="footer-main">
+          <div>
+            <span className="eyebrow">05 / LET'S CONNECT</span>
+
+            <h2>
+              Let's Make
+              <br />
+              <span>Connections.</span>
+            </h2>
+
+            <p>
+              For collaborations, sporting opportunities
+              and professional enquiries.
+            </p>
+          </div>
+
+          <div className="contact-links">
+            <a
+              href="https://wa.me/9779827025585"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaWhatsapp /> WHATSAPP
+            </a>
+
+            <a href="mailto:neupaneswikrit@gmail.com">
+              <FaEnvelope /> EMAIL
+            </a>
+
+            <a
+              href="https://www.facebook.com/share/1M3CmDbBYE/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaFacebookF /> FACEBOOK
+            </a>
+
+            <a
+              href="https://www.instagram.com/swikrit_n/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaInstagram /> INSTAGRAM
+            </a>
+
+            <a
+              href="https://www.tiktok.com/@swikrit1027"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <SiTiktok /> TIKTOK
+            </a>
+          </div>
+        </div>
+
+        {/* FOOTER BOTTOM */}
         <div className="footer-bottom">
           <span>SWIKRIT NEUPANE · NEPAL</span>
           <span>© 2026 ALL RIGHTS RESERVED</span>
+          <a href="#home">BACK TO TOP ↑</a>
         </div>
       </footer>
 

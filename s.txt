@@ -1,0 +1,12 @@
+public/
+└── images/
+    ├── swikrit-hero.jpg
+    ├── world-ranking.jpg
+    ├── dubai.jpg
+    ├── japan.jpg
+    ├── guwahati.jpg
+    └── gallery/
+        ├── photo-1.jpg
+        ├── photo-2.jpg
+        ├── photo-3.jpg
+        └── ... photo-24.jpg
