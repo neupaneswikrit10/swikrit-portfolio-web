@@ -420,7 +420,7 @@ function App() {
               <FaWhatsapp /> WHATSAPP
             </a>
 
-            <a href="mailto:neupaneswikrit@gmail.com">
+            <a href="mailto:neupaneswikrit100@gmail.com">
               <FaEnvelope /> EMAIL
             </a>
 
@@ -440,13 +440,6 @@ function App() {
               <FaInstagram /> INSTAGRAM
             </a>
 
-            <a
-              href="https://www.tiktok.com/@swikrit1027"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <SiTiktok /> TIKTOK
-            </a>
           </div>
         </div>
 
