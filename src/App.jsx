@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import './App.css'
 
 import {
@@ -12,8 +12,6 @@ import {
   FaChevronRight,
   FaArrowRight,
 } from 'react-icons/fa'
-
-import { SiTiktok } from 'react-icons/si'
 
 // INTERNATIONAL ACHIEVEMENTS
 const achievements = [
@@ -46,28 +44,135 @@ const achievements = [
   },
 ]
 
-// 73 GALLERY PHOTOS
-// Exact filenames: photo- (1).jpeg to photo- (73).jpeg
+// ALL 73 GALLERY PHOTOS
 const galleryPhotos = Array.from({ length: 73 }, (_, index) => ({
   id: index + 1,
   src: `/images/gallery/photo- (${index + 1}).jpeg`,
 }))
 
-function App() {
-  const [selectedPhoto, setSelectedPhoto] = useState(null)
+// PHOTO CATEGORIES
+const coachPhotoIds = [3, 5, 19, 27, 41, 58, 59, 60, 61]
+const mediaPhotoIds = [42, 45, 46, 47, 48, 49, 50, 55, 62, 64, 65, 66]
 
-  // PREVIOUS PHOTO
-  const showPrevious = () => {
-    setSelectedPhoto((current) =>
-      current === 1 ? galleryPhotos.length : current - 1
-    )
+const galleryCategories = [
+  {
+    name: 'MYSELF',
+    photos: galleryPhotos.filter(
+      (photo) =>
+        !coachPhotoIds.includes(photo.id) &&
+        !mediaPhotoIds.includes(photo.id)
+    ),
+  },
+  {
+    name: 'COACH',
+    photos: galleryPhotos.filter((photo) =>
+      coachPhotoIds.includes(photo.id)
+    ),
+  },
+  {
+    name: 'MEDIA COVERAGE',
+    photos: galleryPhotos.filter((photo) =>
+      mediaPhotoIds.includes(photo.id)
+    ),
+  },
+]
+
+// HORIZONTAL PHOTO ROW
+function GalleryRow({ category, onPhotoClick }) {
+  const scrollRef = useRef(null)
+
+  const scrollGallery = (direction) => {
+    if (!scrollRef.current) return
+
+    scrollRef.current.scrollBy({
+      left: direction * 350,
+      behavior: 'smooth',
+    })
   }
 
-  // NEXT PHOTO
-  const showNext = () => {
-    setSelectedPhoto((current) =>
-      current === galleryPhotos.length ? 1 : current + 1
+  return (
+    <div className="gallery-category-section">
+      <div className="gallery-category-heading">
+        <h3>{category.name}</h3>
+
+        <span>{category.photos.length} PHOTOS</span>
+      </div>
+
+      <div className="gallery-carousel">
+        <button
+          className="gallery-scroll-btn gallery-scroll-left"
+          onClick={() => scrollGallery(-1)}
+          aria-label={`Scroll ${category.name} photos left`}
+        >
+          <FaChevronLeft />
+        </button>
+
+        <div className="gallery-track" ref={scrollRef}>
+          {category.photos.map((photo) => (
+            <button
+              className="gallery-item"
+              key={photo.id}
+              onClick={() => onPhotoClick(photo.id, category.name)}
+              aria-label={`Open photo ${photo.id}`}
+            >
+              <img
+                src={photo.src}
+                alt={`Swikrit Neupane ${photo.id}`}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.parentElement.style.display = 'none'
+                }}
+              />
+            </button>
+          ))}
+        </div>
+
+        <button
+          className="gallery-scroll-btn gallery-scroll-right"
+          onClick={() => scrollGallery(1)}
+          aria-label={`Scroll ${category.name} photos right`}
+        >
+          <FaChevronRight />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
+  const [selectedCategory, setSelectedCategory] = useState('MYSELF')
+
+  const activeCategory = galleryCategories.find(
+    (category) => category.name === selectedCategory
+  )
+
+  const activePhotos = activeCategory?.photos || []
+
+  const showPrevious = () => {
+    if (activePhotos.length === 0) return
+
+    const currentIndex = activePhotos.findIndex(
+      (photo) => photo.id === selectedPhoto
     )
+
+    const previousIndex =
+      currentIndex <= 0 ? activePhotos.length - 1 : currentIndex - 1
+
+    setSelectedPhoto(activePhotos[previousIndex].id)
+  }
+
+  const showNext = () => {
+    if (activePhotos.length === 0) return
+
+    const currentIndex = activePhotos.findIndex(
+      (photo) => photo.id === selectedPhoto
+    )
+
+    const nextIndex =
+      currentIndex >= activePhotos.length - 1 ? 0 : currentIndex + 1
+
+    setSelectedPhoto(activePhotos[nextIndex].id)
   }
 
   return (
@@ -328,23 +433,17 @@ function App() {
           </p>
         </div>
 
-        <div className="gallery-grid">
-          {galleryPhotos.map((photo) => (
-            <button
-              className="gallery-item"
-              key={photo.id}
-              onClick={() => setSelectedPhoto(photo.id)}
-              aria-label={`Open photo ${photo.id}`}
-            >
-              <img
-                src={photo.src}
-                alt={`Swikrit Neupane ${photo.id}`}
-                loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.parentElement.style.display = 'none'
-                }}
-              />
-            </button>
+        {/* MYSELF, COACH AND MEDIA COVERAGE */}
+        <div className="gallery-sections">
+          {galleryCategories.map((category) => (
+            <GalleryRow
+              key={category.name}
+              category={category}
+              onPhotoClick={(photoId, categoryName) => {
+                setSelectedPhoto(photoId)
+                setSelectedCategory(categoryName)
+              }}
+            />
           ))}
         </div>
       </section>
@@ -439,7 +538,6 @@ function App() {
             >
               <FaInstagram /> INSTAGRAM
             </a>
-
           </div>
         </div>
 
