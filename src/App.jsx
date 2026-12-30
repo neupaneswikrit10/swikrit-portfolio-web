@@ -215,6 +215,7 @@ function App() {
   const [lightboxTitle, setLightboxTitle] = useState('')
   const [activeTournament, setActiveTournament] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeRanking, setActiveRanking] = useState('world')
 
   const openPhoto = (photos, index, title) => {
     setLightboxPhotos(photos)
@@ -523,50 +524,87 @@ function App() {
               <small>GUWAHATI · 2026</small>
             </div>
           </div>
-        </section>
+  
+      </section>
 
         <section className="ranking-feature">
-          <div className="ranking-visual">
-            <img
-              src="/images/world-ranking.jpg"
-              alt="Swikrit Neupane world ranking record"
-              loading="lazy"
-            />
+          ```jsx
+<section className="ranking-feature">
+  <div className="ranking-visual">
+    <img
+      src={
+        activeRanking === 'world'
+          ? '/images/world-ranking.jpg'
+          : '/images/world-ranking2.jpg'
+      }
+      alt={
+        activeRanking === 'world'
+          ? 'Swikrit Neupane world ranking record'
+          : 'Swikrit Neupane under 23 world ranking record'
+      }
+      loading="lazy"
+    />
 
-            <span className="image-corner-label">
-              WORLD RANKING / CLASS 7
-            </span>
-          </div>
+    <span className="image-corner-label">
+      {activeRanking === 'world'
+        ? 'WORLD RANKING / CLASS 7'
+        : 'U-23 WORLD RANKING'}
+    </span>
+  </div>
 
-          <div className="ranking-text">
-            <span className="section-kicker">
-              <span>03</span> RANKED ON THE WORLD STAGE
-            </span>
+  <div className="ranking-text">
+    <span className="section-kicker">
+      <span>03</span> RANKED ON THE WORLD STAGE
+    </span>
 
-            <div className="ranking-big">66<span>.</span></div>
+    <div className="ranking-big">
+      {activeRanking === 'world' ? '66' : '22'}
+      <span>.</span>
+    </div>
 
-            <h2>
-              WORLD<br />
-              RANKING
-            </h2>
+    <h2>
+      {activeRanking === 'world' ? (
+        <>WORLD<br />RANKING</>
+      ) : (
+        <>U-23<br />RANKING</>
+      )}
+    </h2>
 
-            <p>
-              Every tournament is another step forward. A record of hard
-              work, consistency and representing Nepal in para table tennis.
-            </p>
+    <p>
+      Every tournament is another step forward. A record of hard
+      work, consistency and representing Nepal in para table tennis.
+    </p>
 
-            <div className="ranking-sub">
-              <img
-                src="/images/world-ranking2.jpg"
-                alt="Swikrit Neupane under 23 world ranking record"
-              />
+    <div className="ranking-sub">
+      <button
+        type="button"
+        onClick={() => setActiveRanking('u23')}
+        className={activeRanking === 'u23' ? 'active' : ''}
+      >
+        <img
+          src="/images/world-ranking2.jpg"
+          alt="U23 ranking record"
+        />
+        <div>
+          <strong>#22</strong>
+          <span>U-23 WORLD RANKING</span>
+        </div>
+      </button>
 
-              <div>
-                <strong>#22</strong>
-                <span>U-23 WORLD RANKING</span>
-              </div>
-            </div>
-          </div>
+      <button
+        type="button"
+        onClick={() => setActiveRanking('world')}
+        className={activeRanking === 'world' ? 'active' : ''}
+      >
+        <div>
+          <strong>#66</strong>
+          <span>WORLD RANKING</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+```
         </section>
 
         <section className="career-section section-shell" id="achievements">
