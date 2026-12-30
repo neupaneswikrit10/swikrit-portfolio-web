@@ -526,11 +526,8 @@ function App() {
           </div>
   
       </section>
-
-        <section className="ranking-feature">
-          ```jsx
-<section className="ranking-feature">
-  <div className="ranking-visual">
+          <section className="ranking-feature">
+          <div className="ranking-visual">
     <img
       src={
         activeRanking === 'world'
@@ -604,8 +601,6 @@ function App() {
     </div>
   </div>
 </section>
-```
-        </section>
 
         <section className="career-section section-shell" id="achievements">
           <div className="career-heading">
