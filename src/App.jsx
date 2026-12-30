@@ -1,5 +1,4 @@
-
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
 import {
@@ -11,9 +10,9 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaArrowRight,
+  FaBars,
 } from 'react-icons/fa'
 
-// INTERNATIONAL ACHIEVEMENTS
 const achievements = [
   {
     number: '01',
@@ -23,6 +22,7 @@ const achievements = [
     result: 'SILVER MEDAL',
     detail: 'U23 Men’s Singles · Class 6–7',
     image: '/images/dubai.jpg',
+    folder: 'Dubai',
   },
   {
     number: '02',
@@ -32,6 +32,7 @@ const achievements = [
     result: 'TEAM NEPAL',
     detail: 'Represented Nepal · Para Table Tennis',
     image: '/images/japan.jpg',
+    folder: 'Japan',
   },
   {
     number: '03',
@@ -41,43 +42,40 @@ const achievements = [
     result: 'GOLD MEDAL',
     detail: 'Para Table Tennis Singles · Class 6–8',
     image: '/images/guwahati.jpg',
+    folder: 'Guwahati',
   },
 ]
 
-// ALL 73 GALLERY PHOTOS
-const galleryPhotos = Array.from({ length: 73 }, (_, index) => ({
-  id: index + 1,
-  src: `/images/gallery/photo- (${index + 1}).jpeg`,
-}))
+// Generate photos using the exact folder and filename structure.
+const makePhotos = (folder, count) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: index + 1,
+    src: `/images/gallery/${folder}/photo-(${index + 1}).jpeg`,
+  }))
 
-// PHOTO CATEGORIES
-const coachPhotoIds = [3, 5, 19, 27, 41, 58, 59, 60, 61]
-const mediaPhotoIds = [42, 45, 46, 47, 48, 49, 50, 55, 62, 64, 65, 66]
+// Tournament photographs
+const tournamentPhotos = {
+  Dubai: makePhotos('Dubai', 9),
+  Japan: makePhotos('Japan', 6),
+  Guwahati: makePhotos('Guwahati', 18),
+}
 
+// Main gallery categories
 const galleryCategories = [
   {
     name: 'MYSELF',
-    photos: galleryPhotos.filter(
-      (photo) =>
-        !coachPhotoIds.includes(photo.id) &&
-        !mediaPhotoIds.includes(photo.id)
-    ),
+    photos: makePhotos('Myself', 23),
   },
   {
     name: 'COACH',
-    photos: galleryPhotos.filter((photo) =>
-      coachPhotoIds.includes(photo.id)
-    ),
+    photos: makePhotos('Coach', 4),
   },
   {
     name: 'MEDIA COVERAGE',
-    photos: galleryPhotos.filter((photo) =>
-      mediaPhotoIds.includes(photo.id)
-    ),
+    photos: makePhotos('Media_Coverage', 13),
   },
 ]
 
-// HORIZONTAL PHOTO ROW
 function GalleryRow({ category, onPhotoClick }) {
   const scrollRef = useRef(null)
 
@@ -85,7 +83,7 @@ function GalleryRow({ category, onPhotoClick }) {
     if (!scrollRef.current) return
 
     scrollRef.current.scrollBy({
-      left: direction * 350,
+      left: direction * 420,
       behavior: 'smooth',
     })
   }
@@ -93,36 +91,44 @@ function GalleryRow({ category, onPhotoClick }) {
   return (
     <div className="gallery-category-section">
       <div className="gallery-category-heading">
-        <h3>{category.name}</h3>
+        <div>
+          <span className="micro-label">PHOTO ARCHIVE</span>
+          <h3>{category.name}</h3>
+        </div>
 
-        <span>{category.photos.length} PHOTOS</span>
+        <span className="photo-count">
+          {String(category.photos.length).padStart(2, '0')} / PHOTOS
+        </span>
       </div>
 
       <div className="gallery-carousel">
         <button
           className="gallery-scroll-btn gallery-scroll-left"
           onClick={() => scrollGallery(-1)}
-          aria-label={`Scroll ${category.name} photos left`}
+          aria-label="Scroll photos left"
         >
           <FaChevronLeft />
         </button>
 
         <div className="gallery-track" ref={scrollRef}>
-          {category.photos.map((photo) => (
+          {category.photos.map((photo, index) => (
             <button
               className="gallery-item"
               key={photo.id}
-              onClick={() => onPhotoClick(photo.id, category.name)}
-              aria-label={`Open photo ${photo.id}`}
+              onClick={() =>
+                onPhotoClick(category.photos, index, category.name)
+              }
+              aria-label={`Open ${category.name} photo ${index + 1}`}
             >
               <img
                 src={photo.src}
-                alt={`Swikrit Neupane ${photo.id}`}
+                alt={`Swikrit Neupane ${category.name} photo ${index + 1}`}
                 loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.parentElement.style.display = 'none'
-                }}
               />
+
+              <span className="gallery-index">
+                {String(index + 1).padStart(2, '0')}
+              </span>
             </button>
           ))}
         </div>
@@ -130,7 +136,7 @@ function GalleryRow({ category, onPhotoClick }) {
         <button
           className="gallery-scroll-btn gallery-scroll-right"
           onClick={() => scrollGallery(1)}
-          aria-label={`Scroll ${category.name} photos right`}
+          aria-label="Scroll photos right"
         >
           <FaChevronRight />
         </button>
@@ -139,416 +145,692 @@ function GalleryRow({ category, onPhotoClick }) {
   )
 }
 
+function TournamentPage({ tournament, onBack, onPhotoClick }) {
+  const photos = tournamentPhotos[tournament.folder] || []
+
+  return (
+    <main className="tournament-page">
+      <div className="tournament-topline">
+        <span>SWIKRIT NEUPANE / TOURNAMENT ARCHIVE</span>
+        <span>{tournament.year} / NEPAL</span>
+      </div>
+
+      <button className="tournament-back" onClick={onBack}>
+        <FaChevronLeft /> BACK TO PORTFOLIO
+      </button>
+
+      <div className="tournament-heading">
+        <span className="section-kicker">
+          <span>{tournament.number}</span> TOURNAMENT ARCHIVE
+        </span>
+
+        <h1>{tournament.event}</h1>
+
+        <p>{tournament.location}</p>
+
+        <div className="tournament-result">
+          <span>RESULT / REPRESENTATION</span>
+          <strong>{tournament.result}</strong>
+          <small>{tournament.detail}</small>
+        </div>
+      </div>
+
+      <div className="tournament-photo-heading">
+        <h2>EVERY MOMENT.</h2>
+        <span>{String(photos.length).padStart(2, '0')} PHOTOGRAPHS</span>
+      </div>
+
+      <div className="tournament-photo-grid">
+        {photos.map((photo, index) => (
+          <button
+            className="tournament-photo"
+            key={photo.id}
+            onClick={() =>
+              onPhotoClick(photos, index, tournament.event)
+            }
+            aria-label={`Open tournament photo ${index + 1}`}
+          >
+            <img
+              src={photo.src}
+              alt={`${tournament.event} photo ${index + 1}`}
+              loading="lazy"
+            />
+
+            <span>{String(index + 1).padStart(2, '0')}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="tournament-bottom">
+        <span>SWIKRIT NEUPANE · NEPAL</span>
+        <button onClick={onBack}>BACK TO MAIN PORTFOLIO ↑</button>
+      </div>
+    </main>
+  )
+}
+
 function App() {
   const [selectedPhoto, setSelectedPhoto] = useState(null)
-  const [selectedCategory, setSelectedCategory] = useState('MYSELF')
+  const [lightboxPhotos, setLightboxPhotos] = useState([])
+  const [lightboxTitle, setLightboxTitle] = useState('')
+  const [activeTournament, setActiveTournament] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  const activeCategory = galleryCategories.find(
-    (category) => category.name === selectedCategory
-  )
+  const openPhoto = (photos, index, title) => {
+    setLightboxPhotos(photos)
+    setSelectedPhoto(index)
+    setLightboxTitle(title)
+  }
 
-  const activePhotos = activeCategory?.photos || []
+  const closePhoto = () => setSelectedPhoto(null)
 
   const showPrevious = () => {
-    if (activePhotos.length === 0) return
+    if (!lightboxPhotos.length) return
 
-    const currentIndex = activePhotos.findIndex(
-      (photo) => photo.id === selectedPhoto
+    setSelectedPhoto((current) =>
+      current === 0 ? lightboxPhotos.length - 1 : current - 1
     )
-
-    const previousIndex =
-      currentIndex <= 0 ? activePhotos.length - 1 : currentIndex - 1
-
-    setSelectedPhoto(activePhotos[previousIndex].id)
   }
 
   const showNext = () => {
-    if (activePhotos.length === 0) return
+    if (!lightboxPhotos.length) return
 
-    const currentIndex = activePhotos.findIndex(
-      (photo) => photo.id === selectedPhoto
+    setSelectedPhoto((current) =>
+      current === lightboxPhotos.length - 1 ? 0 : current + 1
     )
+  }
 
-    const nextIndex =
-      currentIndex >= activePhotos.length - 1 ? 0 : currentIndex + 1
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closePhoto()
+      if (selectedPhoto !== null && event.key === 'ArrowLeft') {
+        showPrevious()
+      }
+      if (selectedPhoto !== null && event.key === 'ArrowRight') {
+        showNext()
+      }
+    }
 
-    setSelectedPhoto(activePhotos[nextIndex].id)
+    window.addEventListener('keydown', handleKeyDown)
+
+    document.body.style.overflow =
+      selectedPhoto !== null ? 'hidden' : ''
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = ''
+    }
+  }, [selectedPhoto, lightboxPhotos])
+
+  const closeMenu = () => setMenuOpen(false)
+
+  const openTournament = (item) => {
+    setActiveTournament(item)
+    closeMenu()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const backToPortfolio = () => {
+    setActiveTournament(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (activeTournament) {
+    return (
+      <div className="website">
+        <nav className="navbar">
+          <button className="logo logo-button" onClick={backToPortfolio}>
+            S<span>N</span><i>.</i>
+          </button>
+
+          <button className="tournament-nav-back" onClick={backToPortfolio}>
+            MAIN PORTFOLIO <FaArrowRight />
+          </button>
+        </nav>
+
+        <TournamentPage
+          tournament={activeTournament}
+          onBack={backToPortfolio}
+          onPhotoClick={openPhoto}
+        />
+
+        {selectedPhoto !== null && (
+          <div className="lightbox" onClick={closePhoto}>
+            <div className="lightbox-top">
+              <span>SWIKRIT NEUPANE / {lightboxTitle}</span>
+
+              <button
+                className="lightbox-close"
+                onClick={closePhoto}
+                aria-label="Close photo"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <button
+              className="lightbox-arrow previous"
+              onClick={(e) => {
+                e.stopPropagation()
+                showPrevious()
+              }}
+              aria-label="Previous photo"
+            >
+              <FaChevronLeft />
+            </button>
+
+            <img
+              src={lightboxPhotos[selectedPhoto]?.src}
+              alt={`${lightboxTitle} photo ${selectedPhoto + 1}`}
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            <button
+              className="lightbox-arrow next"
+              onClick={(e) => {
+                e.stopPropagation()
+                showNext()
+              }}
+              aria-label="Next photo"
+            >
+              <FaChevronRight />
+            </button>
+
+            <span className="lightbox-counter">
+              {String(selectedPhoto + 1).padStart(2, '0')}
+              {' / '}
+              {String(lightboxPhotos.length).padStart(2, '0')}
+            </span>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
     <div className="website">
-
-      {/* NAVIGATION */}
       <nav className="navbar">
-        <a href="#home" className="logo">
-          SN<span>.</span>
+        <a href="#home" className="logo" onClick={closeMenu}>
+          S<span>N</span><i>.</i>
         </a>
 
-        <div className="nav-links">
-          <a href="#home">HOME</a>
-          <a href="#about">ABOUT</a>
-          <a href="#achievements">ACHIEVEMENTS</a>
-          <a href="#gallery">GALLERY</a>
+        <div className={`nav-links ${menuOpen ? 'nav-links-open' : ''}`}>
+          <a href="#home" onClick={closeMenu}>HOME</a>
+          <a href="#about" onClick={closeMenu}>THE ATHLETE</a>
+          <a href="#achievements" onClick={closeMenu}>CAREER</a>
+          <a href="#gallery" onClick={closeMenu}>GALLERY</a>
         </div>
 
-        <a href="#contact" className="nav-contact">
-          LET'S CONNECT <FaArrowRight />
+        <a href="#contact" className="nav-contact" onClick={closeMenu}>
+          LET’S TALK <FaArrowRight />
         </a>
+
+        <button
+          className="menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation"
+        >
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
       </nav>
 
-      {/* HERO SECTION */}
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <span className="eyebrow">
-            NEPALI PARA TABLE TENNIS ATHLETE
-          </span>
+      <main>
+        <section className="hero" id="home">
+          <img
+            className="hero-background"
+            src="/images/swikrit-hero.jpg"
+            alt=""
+          />
 
-          <h1>
-            NEUPANE
-            <br />
-            <span>SWIKRIT</span>
-          </h1>
+          <div className="hero-shade" />
 
-          <p className="hero-description">
-            Representing Nepal on the international stage.
-            A journey shaped by dedication, discipline and
-            the passion to compete.
-          </p>
-
-          <div className="hero-actions">
-            <a href="#achievements" className="primary-btn">
-              EXPLORE MY JOURNEY <FaArrowRight />
-            </a>
-
-            <a href="#about" className="text-btn">
-              ABOUT ME
-            </a>
+          <div className="hero-topline">
+            <span>NEPAL / PARA TABLE TENNIS</span>
+            <span>ATHLETE PROFILE — 2026</span>
           </div>
 
-          <div className="hero-meta">
-            <span>BASED IN NEPAL</span>
-            <span>PARA TABLE TENNIS</span>
+          <div className="hero-content">
+            <span className="eyebrow">
+              <span className="eyebrow-line" />
+              NEPALI PARA TABLE TENNIS ATHLETE
+            </span>
+
+            <h1>
+              SWIKRIT<br />
+              <span>NEUPANE</span>
+            </h1>
+
+            <div className="hero-bottom">
+              <p>
+                Driven by purpose.<br />
+                Competing beyond limits.
+              </p>
+
+              <a href="#achievements" className="hero-cta">
+                DISCOVER THE JOURNEY
+                <span><FaArrowRight /></span>
+              </a>
+            </div>
           </div>
-        </div>
 
-        <div className="hero-visual">
-          <div className="hero-photo">
-            <img
-              src="/images/swikrit-hero.jpg"
-              alt="Swikrit Neupane"
-            />
+          <div className="hero-side-note">
+            REPRESENTING NEPAL ON THE WORLD STAGE
           </div>
 
-          <div className="hero-photo-label">
-            <span>ATHLETE</span>
-            <strong>SWIKRIT NEUPANE</strong>
-          </div>
-
-          <div className="hero-decoration">SN.</div>
-        </div>
-      </section>
-
-      {/* QUICK HIGHLIGHTS */}
-      <section className="highlights">
-        <div className="highlight-item">
-          <strong>SILVER</strong>
-          <span>ASIAN YOUTH PARA GAMES 2025</span>
-        </div>
-
-        <div className="highlight-item">
-          <strong>2026</strong>
-          <span>ASIAN PARA GAMES</span>
-        </div>
-
-        <div className="highlight-item">
-          <strong>GOLD</strong>
-          <span>GUWAHATI 2026</span>
-        </div>
-
-        <div className="highlight-item">
-          <strong>#66</strong>
-          <span>WORLD RANKING*</span>
-        </div>
-      </section>
-
-      {/* ABOUT SECTION */}
-      <section className="about section" id="about">
-        <div className="section-heading">
-          <span className="eyebrow">01 / ABOUT THE ATHLETE</span>
-          <h2>
-            A Journey Beyond
-            <br />
-            <span>Limits.</span>
-          </h2>
-        </div>
-
-        <div className="about-content">
-          <p>
-            I am Swikrit Neupane, a Nepali para table tennis athlete and a proud member of the National Para Table Tennis Association of Nepal and the National Paralympic Committee of Nepal (NPC Nepal), representing my country on the international stage. My journey is built on dedication, discipline and the passion to compete at the highest level.
-          </p>
-
-          <p>
-            Through every competition, I aim to represent my
-            country with pride and inspire others through sport.
-          </p>
-
-          <a href="#contact" className="text-btn">
-            GET IN TOUCH <FaArrowRight />
+          <a href="#about" className="scroll-cue">
+            <span /> SCROLL TO EXPLORE
           </a>
-        </div>
-      </section>
 
-      {/* WORLD RANKING */}
-      <section className="ranking-section">
-        <div className="ranking-image">
-          <img
-            src="/images/world-ranking.jpg"
-            alt="Swikrit Neupane World Ranking"
-          />
-        </div>
+          <div className="hero-number">
+            01 <span>— 05</span>
+          </div>
+        </section>
 
-        <div className="ranking-content">
-          <span className="eyebrow">WORLD RANKING</span>
-          <h2>#66<span>.</span></h2>
-          <p>SWIKRIT NEUPANE</p>
-          <span className="ranking-caption">
-            PARA TABLE TENNIS · CLASS-7
-          </span>
-        </div>
-      </section>
-
-      {/* WORLD RANKING U-23 */}
-      <section className="ranking-section">
-        <div className="ranking-image">
-          <img
-            src="/images/world-ranking2.jpg"
-            alt="Swikrit Neupane Under 23 World Ranking"
-          />
-        </div>
-
-        <div className="ranking-content">
-          <span className="eyebrow">WORLD RANKING U-23</span>
-          <h2>#22<span>.</span></h2>
-          <p>SWIKRIT NEUPANE</p>
-          <span className="ranking-caption">
-            PARA TABLE TENNIS · CLASS-7
-          </span>
-        </div>
-      </section>
-
-      {/* INTERNATIONAL ACHIEVEMENTS */}
-      <section
-        className="achievements section"
-        id="achievements"
-      >
-        <div className="section-heading">
-          <span className="eyebrow">
-            02 / INTERNATIONAL CAREER
-          </span>
-
-          <h2>
-            Beyond <span>Borders.</span>
-          </h2>
-
-          <p>
-            Representing Nepal and making memories on the
-            international sporting stage.
-          </p>
-        </div>
-
-        <div className="achievement-grid">
-          {achievements.map((item) => (
-            <article
-              className="achievement-card"
-              key={item.number}
-            >
-              <div className="achievement-image">
-                <img src={item.image} alt={item.event} />
-                <span>{item.year}</span>
+        <section className="ticker">
+          <div className="ticker-track">
+            {Array.from({ length: 2 }).map((_, index) => (
+              <div className="ticker-group" key={index}>
+                <span>NEPAL</span>
+                <i>✳</i>
+                <span>PARA TABLE TENNIS</span>
+                <i>✳</i>
+                <span>ASIAN YOUTH PARA GAMES SILVER</span>
+                <i>✳</i>
+                <span>GUWAHATI GOLD</span>
+                <i>✳</i>
               </div>
+            ))}
+          </div>
+        </section>
 
-              <div className="achievement-body">
-                <span className="achievement-location">
-                  {item.location}
-                </span>
-
-                <h3>{item.event}</h3>
-
-                <p>{item.detail}</p>
-
-                <div className="achievement-footer">
-                  <strong>{item.result}</strong>
-                  <span>{item.number}</span>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* NATIONAL RECORD */}
-      <section className="national section" id="journey">
-        <div className="section-heading">
-          <span className="eyebrow">03 / NATIONAL RECORD</span>
-
-          <h2>
-            National <span>Glory.</span>
-          </h2>
-
-          <p>
-            Achievements earned while representing my country
-            at national competitions.
-          </p>
-        </div>
-
-        <div className="national-grid">
-          <div className="national-card">
-            <strong>03</strong>
-            <span>NATIONAL GAMES SILVER MEDALS</span>
+        <section className="intro-section section-shell" id="about">
+          <div className="section-kicker">
+            <span>01</span> THE ATHLETE
           </div>
 
-          <div className="national-card">
-            <strong>01</strong>
-            <span>NATIONAL GAMES BRONZE MEDAL</span>
-          </div>
-
-          <div className="national-card">
-            <strong>02ND</strong>
-            <span>NATIONAL PARA TABLE TENNIS</span>
-          </div>
-        </div>
-      </section>
-
-      {/* PHOTO GALLERY */}
-      <section className="gallery section" id="gallery">
-        <div className="section-heading">
-          <span className="eyebrow">04 / PHOTO GALLERY</span>
-
-          <h2>
-            Moments in <span>Frames.</span>
-          </h2>
-
-          <p>
-            A collection of moments from my sporting journey.
-          </p>
-        </div>
-
-        {/* MYSELF, COACH AND MEDIA COVERAGE */}
-        <div className="gallery-sections">
-          {galleryCategories.map((category) => (
-            <GalleryRow
-              key={category.name}
-              category={category}
-              onPhotoClick={(photoId, categoryName) => {
-                setSelectedPhoto(photoId)
-                setSelectedCategory(categoryName)
-              }}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* PHOTO LIGHTBOX */}
-      {selectedPhoto !== null && (
-        <div
-          className="lightbox"
-          onClick={() => setSelectedPhoto(null)}
-        >
-          <button
-            className="lightbox-close"
-            onClick={() => setSelectedPhoto(null)}
-            aria-label="Close photo"
-          >
-            <FaTimes />
-          </button>
-
-          <button
-            className="lightbox-arrow previous"
-            onClick={(e) => {
-              e.stopPropagation()
-              showPrevious()
-            }}
-            aria-label="Previous photo"
-          >
-            <FaChevronLeft />
-          </button>
-
-          <img
-            src={`/images/gallery/photo- (${selectedPhoto}).jpeg`}
-            alt={`Swikrit Neupane ${selectedPhoto}`}
-            onClick={(e) => e.stopPropagation()}
-          />
-
-          <button
-            className="lightbox-arrow next"
-            onClick={(e) => {
-              e.stopPropagation()
-              showNext()
-            }}
-            aria-label="Next photo"
-          >
-            <FaChevronRight />
-          </button>
-        </div>
-      )}
-
-      {/* CONTACT SECTION */}
-      <footer className="footer" id="contact">
-        <div className="footer-main">
-          <div>
-            <span className="eyebrow">05 / LET'S CONNECT</span>
-
+          <div className="intro-layout">
             <h2>
-              Let's Make
-              <br />
-              <span>Connections.</span>
+              MORE THAN<br />
+              <em>A GAME.</em>
             </h2>
 
+            <div className="intro-copy">
+              <p className="intro-lead">
+                A journey built on discipline, resilience and the belief that
+                every point is an opportunity.
+              </p>
+
+              <p>
+                I am Swikrit Neupane, a Nepali para table tennis athlete and a
+                proud member of the National Para Table Tennis Association of
+                Nepal and the National Paralympic Committee of Nepal (NPC
+                Nepal), representing my country on the international stage.
+                My journey is built on dedication, discipline and the passion
+                to compete at the highest level.
+              </p>
+
+              <p>
+                Through every competition, I aim to represent my country with
+                pride and inspire others through sport.
+              </p>
+
+              <a href="#contact" className="underlined-link">
+                CONNECT WITH SWIKRIT <FaArrowRight />
+              </a>
+            </div>
+          </div>
+
+          <div className="intro-bottomline">
+            <span>BASED IN NEPAL</span>
+            <span>FOCUSED ON THE NEXT POINT</span>
+          </div>
+        </section>
+
+        <section className="stats-section">
+          <div className="stats-heading">
+            <span className="section-kicker">
+              <span>02</span> ON THE RECORD
+            </span>
+
             <p>
-              For collaborations, sporting opportunities
-              and professional enquiries.
+              THE NUMBERS<br />
+              BEHIND THE JOURNEY
             </p>
           </div>
 
-          <div className="contact-links">
-            <a
-              href="https://wa.me/9779827025585"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaWhatsapp /> WHATSAPP
-            </a>
+          <div className="stats-grid">
+            <div className="stat-block">
+              <strong>#66</strong>
+              <span>WORLD RANKING</span>
+              <small>PARA TABLE TENNIS</small>
+            </div>
 
-            <a href="mailto:neupaneswikrit100@gmail.com">
-              <FaEnvelope /> EMAIL
-            </a>
+            <div className="stat-block">
+              <strong>#22</strong>
+              <span>U-23 WORLD RANKING</span>
+              <small>PARA TABLE TENNIS</small>
+            </div>
 
-            <a
-              href="https://www.facebook.com/share/1M3CmDbBYE/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaFacebookF /> FACEBOOK
-            </a>
+            <div className="stat-block">
+              <strong>01</strong>
+              <span>INTERNATIONAL SILVER</span>
+              <small>DUBAI · 2025</small>
+            </div>
 
-            <a
-              href="https://www.instagram.com/swikrit_n/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaInstagram /> INSTAGRAM
+            <div className="stat-block">
+              <strong>01</strong>
+              <span>INTERNATIONAL GOLD</span>
+              <small>GUWAHATI · 2026</small>
+            </div>
+          </div>
+        </section>
+
+        <section className="ranking-feature">
+          <div className="ranking-visual">
+            <img
+              src="/images/world-ranking.jpg"
+              alt="Swikrit Neupane world ranking record"
+              loading="lazy"
+            />
+
+            <span className="image-corner-label">
+              WORLD RANKING / CLASS 7
+            </span>
+          </div>
+
+          <div className="ranking-text">
+            <span className="section-kicker">
+              <span>03</span> RANKED ON THE WORLD STAGE
+            </span>
+
+            <div className="ranking-big">66<span>.</span></div>
+
+            <h2>
+              WORLD<br />
+              RANKING
+            </h2>
+
+            <p>
+              Every tournament is another step forward. A record of hard
+              work, consistency and representing Nepal in para table tennis.
+            </p>
+
+            <div className="ranking-sub">
+              <img
+                src="/images/world-ranking2.jpg"
+                alt="Swikrit Neupane under 23 world ranking record"
+              />
+
+              <div>
+                <strong>#22</strong>
+                <span>U-23 WORLD RANKING</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="career-section section-shell" id="achievements">
+          <div className="career-heading">
+            <div>
+              <span className="section-kicker">
+                <span>04</span> THE CAREER
+              </span>
+
+              <h2>
+                MADE ON<br />
+                <em>THE TABLE.</em>
+              </h2>
+            </div>
+
+            <p>
+              From international podium moments to representing Nepal among
+              Asia’s best — each chapter is part of the journey.
+            </p>
+          </div>
+
+          <div className="achievement-list">
+            {achievements.map((item) => (
+              <button
+                className="achievement-row achievement-clickable"
+                key={item.number}
+                onClick={() => openTournament(item)}
+                aria-label={`View ${item.event} photos`}
+              >
+                <div className="achievement-number">
+                  {item.number}<span> / {item.year}</span>
+                </div>
+
+                <div className="achievement-photo">
+                  <img src={item.image} alt={item.event} loading="lazy" />
+                </div>
+
+                <div className="achievement-info">
+                  <span className="achievement-location">
+                    {item.location}
+                  </span>
+
+                  <h3>{item.event}</h3>
+                  <p>{item.detail}</p>
+                </div>
+
+                <div className="achievement-result">
+                  <span>RESULT</span>
+                  <strong>{item.result}</strong>
+                </div>
+
+                <div className="achievement-arrow">
+                  <FaArrowRight />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="national-section">
+          <div className="national-inner">
+            <div className="national-heading">
+              <span className="section-kicker">
+                <span>05</span> FROM THE NATIONAL CIRCUIT
+              </span>
+
+              <h2>
+                PROUD TO<br />
+                <em>REPRESENT.</em>
+              </h2>
+            </div>
+
+            <div className="national-records">
+              <div>
+                <strong>03</strong>
+                <span>NATIONAL GAMES<br />SILVER MEDALS</span>
+              </div>
+
+              <div>
+                <strong>01</strong>
+                <span>NATIONAL GAMES<br />BRONZE MEDAL</span>
+              </div>
+
+              <div>
+                <strong>02ND</strong>
+                <span>NATIONAL PARA<br />TABLE TENNIS</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="gallery-section section-shell" id="gallery">
+          <div className="gallery-heading">
+            <div>
+              <span className="section-kicker">
+                <span>06</span> THE ARCHIVE
+              </span>
+
+              <h2>
+                STORIES IN<br />
+                <em>EVERY FRAME.</em>
+              </h2>
+            </div>
+
+            <p>
+              Competition days, training moments and the people who are part
+              of the journey.
+            </p>
+          </div>
+
+          <div className="gallery-sections">
+            {galleryCategories.map((category) => (
+              <GalleryRow
+                key={category.name}
+                category={category}
+                onPhotoClick={openPhoto}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="investment-section section-shell">
+          <div className="investment-heading">
+            <span className="section-kicker">
+              <span>07</span> THE NEXT CHAPTER
+            </span>
+
+            <h2>
+              WHY I NEED<br />
+              <em>INVESTMENT.</em>
+            </h2>
+          </div>
+
+          <div className="investment-copy">
+            <h3>Investing in My Journey. Representing My Nation.</h3>
+
+            <p>
+              I am Swikrit Neupane, a Nepali para table tennis athlete with a
+              dream of representing Nepal at the highest level, including the
+              Paralympic Games. To turn this dream into reality, I need support
+              for international training, tournament participation, travel,
+              accommodation and professional preparation. Every investment in
+              my journey helps me gain valuable international experience,
+              improve my performance and proudly carry Nepal's flag onto the
+              world stage.
+            </p>
+
+            <a href="#contact" className="underlined-link">
+              SUPPORT MY JOURNEY <FaArrowRight />
             </a>
           </div>
-        </div>
+        </section>
 
-        {/* FOOTER BOTTOM */}
-        <div className="footer-bottom">
-          <span>SWIKRIT NEUPANE · NEPAL</span>
-          <span>© 2026 ALL RIGHTS RESERVED</span>
-          <a href="#home">BACK TO TOP ↑</a>
-        </div>
-      </footer>
+        {selectedPhoto !== null && (
+          <div className="lightbox" onClick={closePhoto}>
+            <div className="lightbox-top">
+              <span>SWIKRIT NEUPANE / {lightboxTitle}</span>
 
+              <button
+                className="lightbox-close"
+                onClick={closePhoto}
+                aria-label="Close photo"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <button
+              className="lightbox-arrow previous"
+              onClick={(e) => {
+                e.stopPropagation()
+                showPrevious()
+              }}
+              aria-label="Previous photo"
+            >
+              <FaChevronLeft />
+            </button>
+
+            <img
+              src={lightboxPhotos[selectedPhoto]?.src}
+              alt={`${lightboxTitle} photo ${selectedPhoto + 1}`}
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            <button
+              className="lightbox-arrow next"
+              onClick={(e) => {
+                e.stopPropagation()
+                showNext()
+              }}
+              aria-label="Next photo"
+            >
+              <FaChevronRight />
+            </button>
+
+            <span className="lightbox-counter">
+              {String(selectedPhoto + 1).padStart(2, '0')}
+              {' / '}
+              {String(lightboxPhotos.length).padStart(2, '0')}
+            </span>
+          </div>
+        )}
+
+        <footer className="footer" id="contact">
+          <div className="footer-topline">
+            <span>NEUPANE / SWIKRIT</span>
+            <span>NEPAL — INTERNATIONAL</span>
+          </div>
+
+          <div className="footer-main">
+            <div className="footer-copy">
+              <span className="section-kicker">FOR THE NEXT CHAPTER</span>
+
+              <h2>
+                LET’S MAKE<br />
+                <em>IT HAPPEN.</em>
+              </h2>
+
+              <p>
+                For collaborations, sporting opportunities and professional
+                enquiries.
+              </p>
+            </div>
+
+            <div className="contact-panel">
+              <span className="contact-panel-label">GET IN TOUCH</span>
+
+              <a
+                href="https://wa.me/9779827025585"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaWhatsapp /> WHATSAPP <FaArrowRight />
+              </a>
+
+              <a href="mailto:neupaneswikrit100@gmail.com">
+                <FaEnvelope /> EMAIL <FaArrowRight />
+              </a>
+
+              <a
+                href="https://www.facebook.com/share/1M3CmDbBYE/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaFacebookF /> FACEBOOK <FaArrowRight />
+              </a>
+
+              <a
+                href="https://www.instagram.com/swikrit_n/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaInstagram /> INSTAGRAM <FaArrowRight />
+              </a>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>SWIKRIT NEUPANE · NEPAL</span>
+            <span>© 2026 ALL RIGHTS RESERVED</span>
+            <a href="#home">BACK TO TOP ↑</a>
+          </div>
+        </footer>
+      </main>
     </div>
   )
 }
